@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O Estágio das Maravilhas - Roteiros</title>
+    <style>
+        /* --- CSS GERAL --- */
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #E7E3D3;
+            font-family: 'Georgia', serif;
+            color: #333;
+            overflow: hidden; 
+            perspective: 1500px;
+        }
+
+        /* Container Principal (A Capa do Livro) */
+        .selection-container {
+            width: 90%;
+            max-width: 450px;
+            padding: 50px 30px;
+            background-color: #6B2222;
+            border: 10px solid #8B4513;
+            box-shadow: 15px 15px 30px rgba(0, 0, 0, 0.5);
+            border-radius: 12px;
+            text-align: center;
+            position: relative;
+            transition: all 0.5s ease-out; 
+            transform-style: flat; 
+            transform-origin: center;
+            transform: scale(1);
+            opacity: 1;
+            z-index: 10;
+        }
+
+        /* EFEITO: Portal Sutil (Encerrar túnel) */
+        .selection-container.hidden {
+            opacity: 0;
+            transform: scale(0.9) translateY(20px); 
+            pointer-events: none; 
+        }
+
+        h1 {
+            font-size: 3em;
+            color: #D4AF37;
+            font-weight: 900;
+            text-shadow: 1px 1px #333;
+            margin-bottom: 0;
+            border-bottom: 2px solid #D4AF37;
+            padding-bottom: 10px;
+        }
+        
+        h2 {
+            font-size: 1.2em;
+            color: #E7E3D3;
+            margin-top: 10px;
+            margin-bottom: 40px;
+            font-style: italic;
+        }
+
+        .selection-container .selection-prompt {
+            font-size: 1.1em;
+            color: #D4AF37;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .char-button {
+            padding: 12px 10px;
+            border: 2px solid #D4AF37; 
+            background-color: #4682B4;
+            color: #fff;
+            cursor: pointer;
+            font-family: 'Arial Black', sans-serif;
+            font-size: 0.9em;
+            border-radius: 5px;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            box-shadow: 3px 3px 0px #8B4513;
+        }
+
+        .char-button:hover {
+            background-color: #D4AF37;
+            color: #4682B4;
+            box-shadow: 1px 1px 0px #8B4513;
+            transform: translateY(1px);
+        }
+
+        /* --- CSS DO MODAL --- */
+        #script-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: rgba(0, 0, 0, 0.85);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease-out, visibility 0.4s;
+            z-index: 1000;
+        }
+
+        #script-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content-wrapper {
+            position: relative;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            background-color: #fffaf0;
+            border: 8px solid #8B4513;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+            transform: scale(0.6);
+            opacity: 0;
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55),
+                        opacity 0.4s ease-out;
+        }
+        
+        #script-modal.active .modal-content-wrapper {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .modal-inner-content {
+            padding: 20px;
+            overflow-y: auto;
+            max-height: calc(90vh - 40px);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px double #8B4513;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            position: sticky;
+            top: 0;
+            background-color: #fffaf0;
+            z-index: 1010;
+            transform: translateY(0);
+            opacity: 1;
+            transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+        }
+
+        .modal-header.scrolled-hidden {
+            transform: translateY(-100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* BARRA DE PROGRESSO */
+        #reading-progress {
+            position: sticky;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 6px;
+            background-color: #D4AF37;
+            z-index: 1011;
+            transition: width 0.1s linear;
+            margin-top: -6px;
+        }
+
+
+        .back-button {
+            padding: 10px 20px;
+            background-color: #8B4513; 
+            color: white;
+            border: 2px solid #5d351b;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: background-color 0.2s;
+            box-shadow: 0 0 10px rgba(139, 69, 19, 0.5); 
+        }
+
+        .back-button:hover {
+            background-color: #A0522D;
+            box-shadow: 0 0 15px rgba(160, 82, 45, 0.8);
+        }
+        
+        #modal-title {
+            font-size: 1.5em;
+            color: #4682B4;
+            margin: 0 10px;
+            flex-grow: 1;
+            text-align: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .script-content {
+            font-family: 'Courier New', monospace;
+            font-size: 1.3em;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            text-align: justify;
+            padding-bottom: 50px;
+            
+            border-right: none; 
+            overflow: visible; 
+            width: auto; 
+        }
+        
+        .typing-cursor {
+            display: none; 
+        }
+
+        .script-content i {
+            color: #362208;
+            font-style: italic;
+            display: block;
+            margin-top: 15px; 
+            margin-bottom: 15px; 
+            line-height: 1.3;
+        }
+
+        .script-content h3 {
+            font-size: 1.5em;
+            color: #362208;
+            text-decoration: underline;
+            margin-top: 40px; 
+            margin-bottom: 20px; 
+            text-align: center;
+        }
+        
+        .char-name {
+            color: #6B2222;
+            font-weight: bold;
+        }
+
+        .highlight-speech {
+            color: #8B0000;
+            font-weight: 900;
+        }
+
+        .secondary-speech {
+            color: #4682B4;
+            font-weight: bold;
+        }
+
+        /* --- BOTÃO DE TEMA --- */
+        #theme-toggle {
+            position: fixed; 
+            top: 20px;
+            right: 20px;
+            
+            background: #D4AF37;
+            color: #6B2222;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9em;
+            z-index: 10001;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+            
+            transition: opacity 0.5s ease-out, visibility 0.5s ease-out, background-color 0.2s, color 0.2s; 
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        #theme-toggle.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none; 
+        }
+
+        #theme-toggle:hover {
+            background-color: #E7E3D3;
+            color: #333;
+        }
+
+        /* Contador de Prazo */
+        #deadline-counter {
+            position: absolute;
+            top: 5px;
+            right: 20px;
+            font-size: 3em;
+            font-family: 'monospace';
+            color: #FF4500;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 5px 10px;
+            border-radius: 5px;
+            border: 2px solid #8B4513;
+            z-index: 1020;
+            font-weight: bold;
+            display: none;
+        }
+
+        /* --- MODO NOTURNO (DARK MODE) --- */
+        body.dark-mode {
+            background-color: #1a1a2e;
+            color: #e0e0e0;
+        }
+        body.dark-mode .selection-container {
+            background-color: #0F3460;
+            border-color: #D4AF37;
+            box-shadow: 15px 15px 30px rgba(0, 0, 0, 0.7);
+        }
+        body.dark-mode #reading-progress {
+            background-color: #F0E68C;
+        }
+        /* ... (Restante do Dark Mode) ... */
+
+
+        /* --- MEDIA QUERY: CORREÇÃO DE RESPONSIVIDADE FINAL --- */
+        @media (max-width: 650px) {
+            .selection-container {
+                width: 100%;
+                min-height: 100vh;
+                padding: 30px 5%;
+                border: none;
+                border-radius: 0;
+                box-shadow: none;
+                transform: translateX(0) rotateY(0deg) scale(1);
+            }
+            .selection-container.hidden {
+                transform: translateX(-100%) rotateY(0deg) scale(1);
+            }
+            
+            .button-grid {
+                grid-template-columns: 1fr;
+            }
+
+            /* CRÍTICO: Garante que o modal ocupe 100% da tela */
+            .modal-content-wrapper {
+                width: 100%;
+                height: 100%;
+                max-width: none;
+                max-height: none;
+                border: none;
+                border-radius: 0;
+            }
+            
+            /* CRÍTICO: Garante que a área de rolagem use a altura total da tela */
+            .modal-inner-content {
+                max-height: calc(100vh); 
+            }
+            
+            #theme-toggle {
+                top: 10px;
+                right: 10px;
+                padding: 6px 10px;
+                font-size: 0.8em;
+            }
+
+            #deadline-counter {
+                font-size: 2em;
+                padding: 3px 8px;
+                right: 10px;
+                top: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<button id="theme-toggle">Modo Noturno</button>
+
+<div class="selection-container" id="main-screen">
+    <h1>O Estágio das Maravilhas</h1>
+    <h2>Onde a Burocracia Encontra o Absurdo</h2>
+
+    <h3 class="selection-prompt">SELECIONE SEU PERSONAGEM</h3>
+
+    <div class="button-grid">
+        <button class="char-button" data-char="ALISON" data-icon="🚪">Alison</button>
+        <button class="char-button" data-char="CHAPELEIRO" data-icon="🎩">Chapeleiro</button>
+        <button class="char-button" data-char="COELHO" data-icon="⏱️">Coelho</button>
+        <button class="char-button" data-char="RAINHA" data-icon="👑">Rainha (CEO)</button>
+        <button class="char-button" data-char="CERTEZA" data-icon="✅">Certeza (Gêmeo +)</button>
+        <button class="char-button" data-char="DÚVIDA" data-char-alt="Gêmeo -" data-icon="❌">Dúvida (Gêmeo -)</button>
+    </div>
+</div>
+
+<div id="script-modal">
+    <div class="modal-content-wrapper" id="script-modal-content-wrapper">
+        <div class="modal-inner-content" id="modal-inner-content-scroll">
+            
+            <div id="deadline-counter">59</div>
+            
+            <div class="modal-header">
+                <button class="back-button" onclick="closeModal()">VOLTAR</button>
+                <h2 id="modal-title"></h2>
+            </div>
+            
+            <div id="reading-progress"></div>
+            
+            <div id="script-output" class="script-content">
+            </div>
+            
+        </div>
+    </div>
+</div>
+
+<audio id="click-sfx" src="audio/tecla_maquina_escrever.mp3" preload="auto"></audio>
+<audio id="page-turn-sfx" src="audio/folhear_pergaminho.mp3" preload="auto"></audio>
+<audio id="bg-music" src="audio/burocracia_fantasma.mp3" preload="auto" loop></audio>
+
+<script>
+    // --- DADOS DOS ROTEIROS (MANTIDOS) ---
+    const scripts = {
+        ALISON: `
+### CENA 1: QUARTO DE ALISON
+
+(Um quarto simples, mas arrumado. Uma FARDA de Jovem Aprendiz está dobrada. ALISON, 18 anos, *anda de um lado para o outro*, *passando as mãos no cabelo*. Ele pega a farda e a examina.)
+
+ALISON:
+— Tão... engomada. Tão... responsável. (Ele suspira.) Dez anos sonhando com esse estágio e agora... agora parece um terno de armadura.
+
+(Ele *coloca a farda de volta na cadeira*, com cautela. Vai até a estante, pega o livro *Alice no País das Maravilhas*, *folheia distraidamente*.)
+
+ALISON:
+— A primeira regra é: não se atrase. A segunda: não caia em buracos de coelho. Não, espera, é a outra história... (Ele ri sem humor.)
+
+(Guarda o livro. Apaga a luz, *deita-se na cama*, *forçando-se a dormir*.)
+
+ALISON:
+— Respira. É só um estágio. É só uma farda. É só um emprego...
+
+### CENA 2: VESTÍBULO VAZIO - DIMENSÃO PARALELA
+
+(ALISON *acorda confuso*, *sentado no chão*. Ele *tenta se levantar*, mas tropeça. Sua respiração é pesada.)
+
+ALISON:
+— Onde... onde eu estou? A que horas são? Eu dormi demais?
+
+(Ele *pega o relógio no chão* e *o examina*.)
+
+ALISON:
+— Tarde demais? Tarde demais para o quê?
+
+GATO (V.O.):
+> Tarde demais para ser pontual, Jovem Aprendiz.
+
+ALISON:
+— Um gato falante? Certo. Eu devo estar sonhando. (Ele *se abaixa* e *começa a recolher* apressadamente suas coisas.) Eu preciso ir para o meu primeiro dia!
+
+GATO:
+> Por que a pressa, Alison? O relógio aqui não se importa com seus prazos.
+
+ALISON:
+— Eu só quero a saída. Eu só quero o meu primeiro dia, o normal, o real. (Ele *aperta a farda* contra o peito.)
+
+GATO:
+> Real? O que é real é a sua pressão interna.
+
+ALISON:
+— Me diga como sair!
+
+GATO:
+> Ser o melhor... É essa a sua função aqui, Alison?
+
+ALISON:
+(Ele *desamassa o papel timbrado* e *lê*, a voz tremendo)
+— "...lembre-se, cortar cabeças... quer dizer, cortar custos... é a prioridade número um."
+
+### CENA 3: CUBÍCULO DO CHAPELEIRO
+
+(ALISON entra, *cauteloso*, *segurando a farda e o papel amassado*.)
+
+ALISON:
+— Olá? Sou Alison, o novo Jovem Aprendiz. Preciso da minha orientação.
+
+CHAPELEIRO:
+> Atrasado! Aqui, não há atraso. A sua prioridade é o ciclo.
+
+ALISON:
+— E o meu trabalho? A função que eu vim exercer?
+
+CHAPELEIRO:
+> O trabalho, Alison, é o INTERVALO entre essas tarefas! A única pessoa que realmente *se importa com o tempo* é o nosso Chefe de Produção. Ele é o Coelho Branco.
+
+ALISON:
+> Eu preciso falar com ele.
+
+CHAPELEIRO:
+> Corra! Corra!
+
+### CENA 4: TOCA DA PRODUÇÃO
+
+(ALISON entra, *ofegante*, a farda ligeiramente torta.)
+
+COELHO:
+> ALISON! VOCÊ ESTÁ DOIS MINUTOS E DEZESSETE SEGUNDOS ATRASADO!
+
+ALISON:
+— Senhor! Chefe de Produção? Eu sou Alison.
+
+COELHO:
+> Sua tarefa: organização! Você tem um minuto e cinquenta segundos! Começar!
+
+ALISON:
+— Eu não consigo! Isso é impossível! (Ele *congela*, com medo de derrubar a pilha de caixas.)
+
+CERTEZA:
+> Não diga "impossível"!
+
+DÚVIDA:
+> Ah, mas se cair, a multa é sua.
+
+ALISON:
+— Eu não sei o que fazer! Eu não sei! (Ele *olha freneticamente* entre os Gêmeos e o Coelho.)
+
+COELHO:
+> O TEMPO! 00:01:20!
+
+(Em um acesso de frustração e pânico, ALISON *pega uma das caixas e a joga para o lado*. A pilha gigantesca começa a desabar.)
+
+### CENA 5: ESCRITÓRIO DA RAINHA
+
+(A RAINHA (CEO) entra. ALISON está *paralisado*, *coberto de papel*.)
+
+RAINHA:
+> Quem ousou quebrar a cadeia de suprimentos da minha sanidade?!
+
+COELHO:
+> Foi ele! O Jovem Aprendiz!
+
+RAINHA:
+> Tão fresco! A regra de ouro é: SER IMPRESCINDÍVEL!
+
+ALISON:
+(Alison não consegue falar, *engole em seco*.)
+
+RAINHA:
+> Sua punição é simples. Você será obrigado a recomeçar!
+
+ALISON:
+— Recomeçar?
+
+RAINHA:
+> Sim! Você vai acordar amanhã! Saia daqui!
+
+### CENA 6: QUARTO DE ALISON
+
+(O relógio marca 06:00h. ALISON *acorda sobressaltado*, *ofegante*, *suado*.)
+
+ALISON:
+— A farda... ela não está rasgada. O tempo... ele é real. (Ele *respira fundo*, *aliviado*.)
+
+(Ele *se levanta*, vai até o espelho e se olha. *Veste a farda com decisão*.)
+
+ALISON:
+— Eu não vou deixar o tempo me controlar. Nem o medo. É só um emprego. E eu não vou cair em buraco de coelho. Não hoje.
+
+(Ele *pega o material*, *ajusta o crachá*. Olha para o livro na estante.)
+
+ALISON:
+— Seja imprevisível. Entendido. (Ele *sorri levemente*, o primeiro sorriso real.)
+
+(ALISON sai do quarto.)
+        `,
+        CHAPELEIRO: `
+### CENA 3: CUBÍCULO DO CHAPELEIRO
+
+(CHAPELEIRO (Gerente de RH) está sentado *sobre uma pilha de manuais*. Ele *usa um funil na cabeça* e *tenta carimbar um bule de chá*.)
+
+ALISON:
+> Olá? Sou Alison, o novo Jovem Aprendiz. Preciso da minha orientação.
+
+CHAPELEIRO:
+— Atrasado! Que palavra fascinante! (Ele *solta uma gargalhada aguda*.) Aqui, não há atraso. Há apenas o fluxo contínuo de tarefas urgentes. A sua prioridade é o ciclo. (Ele *pega um rolo de papel higiênico* e *desenrola-o pela sala*, como um mapa.)
+>
+> — Primeiro: você preenche o Formulário 7-A, com caneta azul. Segundo: você leva o 7-A ao Departamento de Reclamações Mútuas. Terceiro: você refaz o 7-A com caneta vermelha, porque azul é obsoleto agora.
+
+ALISON:
+> E o meu trabalho? A função que eu vim exercer?
+
+CHAPELEIRO:
+— O trabalho, Alison, é o INTERVALO entre essas tarefas! A única pessoa que realmente *se importa com o tempo* é o nosso Chefe de Produção. Ele é o Coelho Branco.
+
+ALISON:
+> Eu preciso falar com ele.
+
+CHAPELEIRO:
+> Corra! Corra! (Ele *empurra Alison levemente* em direção à porta.) Ele espera que você já esteja na metade do seu primeiro projeto antes mesmo de você chegar. Ou ele cortará a sua... hora de almoço!
+        `,
+        COELHO: `
+### CENA 4: TOCA DA PRODUÇÃO
+
+(O COELHO (Chefe de Produção), com colete de segurança, *marcha em círculos*. Ele olha o tempo todo para o CRONÔMETRO GIGANTE: 00:02:15.)
+
+COELHO:
+— DOIS MINUTOS E QUINZE SEGUNDOS! Onde está o relatório QX-9?! Isso é inaceitável! (Ele *grita* para um telefone que não está tocando.)
+
+ALISON:
+> Senhor! Chefe de Produção? Eu sou Alison.
+
+COELHO:
+(Ele *se vira com velocidade assustadora*. Voz estridente.)
+— ALISON! VOCÊ ESTÁ DOIS MINUTOS E DEZESSETE SEGUNDOS ATRASADO! Sua tarefa: organização! (Ele *aponta* para uma pilha gigantesca e instável de caixas.) Você tem um minuto e cinquenta segundos! Começar!
+
+ALISON:
+> Eu não consigo! Isso é impossível!
+
+CERTEZA:
+> Não diga "impossível"!
+
+DÚVIDA:
+> Ah, mas se cair, a multa é sua.
+
+ALISON:
+— Eu não sei o que fazer! Eu não sei! (Ele *olha freneticamente* entre os Gêmeos e o Coelho.)
+
+COELHO:
+> O TEMPO! 00:01:20!
+
+(Em um acesso de frustração e pânico, ALISON *pega uma das caixas e a joga para o lado*. A pilha gigantesca começa a desabar.)
+
+### CENA 5: ESCRITÓRIO DA RAINHA
+
+(A RAINHA (CEO) entra. ALISON está *paralisado*, *coberto de papel*.)
+
+RAINHA:
+> Quem ousou quebrar a cadeia de suprimentos da minha sanidade?!
+
+COELHO:
+> Foi ele! O Jovem Aprendiz!
+
+RAINHA:
+> Tão fresco! A regra de ouro é: SER IMPRESCINDÍVEL!
+
+ALISON:
+(Alison não consegue falar, *engole em seco*.)
+
+RAINHA:
+> Sua punição é simples. Você será obrigado a recomeçar!
+
+ALISON:
+— Recomeçar?
+
+RAINHA:
+> Sim! Você vai acordar amanhã! Saia daqui!
+
+### CENA 6: QUARTO DE ALISON
+
+(O relógio marca 06:00h. ALISON *acorda sobressaltado*, *ofegante*, *suado*.)
+
+ALISON:
+— A farda... ela não está rasgada. O tempo... ele é real. (Ele *respira fundo*, *aliviado*.)
+
+(Ele *se levanta*, vai até o espelho e se olha. *Veste a farda com decisão*.)
+
+ALISON:
+— Eu não vou deixar o tempo me controlar. Nem o medo. É só um emprego. E eu não vou cair em buraco de coelho. Não hoje.
+
+(Ele *pega o material*, *ajusta o crachá*. Olha para o livro na estante.)
+
+ALISON:
+— Seja imprevisível. Entendido. (Ele *sorri levemente*, o primeiro sorriso real.)
+
+(ALISON sai do quarto.)
+        `,
+        RAINHA: `
+### CENA 5: ESCRITÓRIO DA RAINHA
+
+(A RAINHA (CEO) *entra no escritório*, *irritada*, *batendo o cetro na mesa*. Ela veste um blazer vermelho e usa uma coroa de diamante.)
+
+RAINHA:
+— Quem ousou quebrar a cadeia de suprimentos da minha sanidade?! EU AVISEI QUE O ORDENAMENTO DA PRODUÇÃO É SACROSSANTO!
+
+COELHO:
+> Foi ele! O Jovem Aprendiz! Ele jogou uma caixa de lado!
+
+RAINHA:
+(Olhando para Alison, *com desprezo*.)
+— Tão fresco! Tão... descartável! A regra de ouro aqui não é a pontualidade. É: **SER IMPRESCINDÍVEL!** E você provou ser o oposto.
+
+ALISON:
+(Alison *engole em seco*, *coberto de papel*.)
+— Senhora, eu... eu estava sob pressão. Eu não consegui organizar tudo em tão pouco tempo!
+
+RAINHA:
+— Pressão é o que mantém a água na forma! Sua punição é simples. Não vou cortar a sua cabeça. Isso seria um custo operacional. Você será obrigado a **recomeçar!**
+
+ALISON:
+(Alison *engole em seco*.)
+— Recomeçar?
+
+RAINHA:
+— Sim! Você vai acordar amanhã! E recomeçar tudo de novo, como se nada tivesse acontecido. (Ela *aponta para a porta*.) Saia daqui! Fora! Fora! E volte quando tiver aprendido a ser um problema que vale a pena resolver!
+        `,
+        CERTEZA: `
+### CENA 4: TOCA DA PRODUÇÃO
+
+(Os GÊMEOS, idênticos, de crachás iguais e ternos amassados, *surgem um de cada lado* de Alison. CERTEZA, o da direita, *sorri de forma forçada*.)
+
+COELHO:
+> Sua tarefa: organização! Você tem um minuto e cinquenta segundos!
+
+ALISON:
+> Eu não consigo! Isso é impossível!
+
+CERTEZA:
+(Com uma voz otimista, mas robótica)
+— Não diga "impossível", Alison! A Empresa acredita em você! Essa pilha é o desafio! É a oportunidade de crescimento exponencial! Pense positivo! Se cair, você aprende a levantar!
+
+DÚVIDA:
+> Ah, mas se cair, a multa é sua.
+
+COELHO:
+> O TEMPO! 00:01:20!
+
+ALISON:
+> Eu não sei o que fazer! Eu não sei!
+
+(A pilha desaba.)
+
+COELHO:
+> ALERTA! INEFICIÊNCIA!
+
+### CENA 5: ESCRITÓRIO DA RAINHA
+
+(CERTEZA e DÚVIDA *se encolhem* contra a parede.)
+
+RAINHA:
+> Quem ousou quebrar a cadeia de suprimentos da minha sanidade?!
+
+RAINHA:
+> E você, DEPÓSITO DE NEGATIVIDADE!
+
+CERTEZA:
+(Com um *sorriso quebrado*, *tentando se manifestar*)
+— Mas, Vossa Majestade, isso pode ser visto como uma oportunidade para um *re-design* do *workflow*! Pensamento fora da...
+
+RAINHA:
+> CALE A BOCA, OTIMISTA EXCESSIVO!
+        `,
+        DÚVIDA: `
+### CENA 4: TOCA DA PRODUÇÃO
+
+(Os GÊMEOS, idênticos, de crachás iguais e ternos amassados, *surgem um de cada lado* de Alison. DÚVIDA, o da esquerda, *balança a cabeça negativamente*.)
+
+COELHO:
+> Sua tarefa: organização! Você tem um minuto e cinquenta segundos!
+
+ALISON:
+> Eu não consigo! Isso é impossível!
+
+CERTEZA:
+> Não diga "impossível"! Pense positivo!
+
+DÚVIDA:
+(Com uma voz melancólica e nasalada)
+— Ah, mas se cair, a multa é sua.
+
+COELHO:
+> O TEMPO! 00:01:20!
+
+ALISON:
+> Eu não sei o que fazer! Eu não sei!
+
+(A pilha desaba.)
+
+COELHO:
+> ALERTA! INEFICIÊNCIA!
+
+### CENA 5: ESCRITÓRIO DA RAINHA
+
+(CERTEZA e DÚVIDA *se encolhem* contra a parede.)
+
+RAINHA:
+> Quem ousou quebrar a cadeia de suprimentos da minha sanidade?!
+
+RAINHA:
+> E você, DEPÓSITO DE NEGATIVIDADE! Por que não estava controlando a pilha?
+
+DÚVIDA:
+(Apontando para Alison com *triunfo sombrio*)
+— Eu sabia que ia dar errado. Eu previ a falha.
+
+RAINHA:
+> PREVER NÃO É PRODUZIR!
+        `
+    };
+    
+    // ⚠️ PASSO CRÍTICO: Limpa todas as chaves do objeto 'scripts' para remover caracteres invisíveis.
+    (function() {
+        const keys = Object.keys(scripts);
+        for (let i = 0; i < keys.length; i++) {
+            const key = keys[i];
+            const normalizedKey = key.replace(/[\s\uFEFF\xA0]/g, '').toUpperCase();
+            
+            if (key !== normalizedKey) {
+                scripts[normalizedKey] = scripts[key];
+                delete scripts[key];
+            }
+        }
+    })();
+
+    const mainScreen = document.getElementById('main-screen');
+    const scriptModal = document.getElementById('script-modal');
+    const scriptOutput = document.getElementById('script-output');
+    const buttons = document.querySelectorAll('.char-button');
+    const modalTitle = document.getElementById('modal-title');
+    const scrollContainer = document.getElementById('modal-inner-content-scroll'); 
+    const modalHeader = document.querySelector('.modal-header');
+    const deadlineCounter = document.getElementById('deadline-counter');
+    const themeToggle = document.getElementById('theme-toggle');
+    const readingProgress = document.getElementById('reading-progress');
+    
+    const clickSfx = document.getElementById('click-sfx');
+    const pageTurnSfx = document.getElementById('page-turn-sfx');
+    const bgMusic = document.getElementById('bg-music');
+    let musicPlaying = false;
+    
+    let countdownInterval;
+    let lastScrollTop = 0;
+    const scrollThreshold = 50; 
+    
+    // Função do Contador (MANTIDA)
+    function startCountdown() {
+        let count = 59;
+        deadlineCounter.textContent = count;
+        deadlineCounter.style.display = 'block';
+
+        clearInterval(countdownInterval);
+
+        countdownInterval = setInterval(() => {
+            count--;
+            if (count < 10) {
+                deadlineCounter.textContent = '0' + count;
+            } else {
+                deadlineCounter.textContent = count;
+            }
+
+            if (count <= 0) {
+                count = 59;
+                deadlineCounter.textContent = 59;
+            }
+        }, 1000);
+    }
+
+    function stopCountdown() {
+        clearInterval(countdownInterval);
+        deadlineCounter.style.display = 'none';
+    }
+
+    // NOVO: Função para atualizar a barra de progresso (MANTIDA)
+    function updateReadProgress() {
+        const scrollHeight = scrollContainer.scrollHeight;
+        const scrollTop = scrollContainer.scrollTop;
+        const clientHeight = scrollContainer.clientHeight;
+        const totalScrollableHeight = scrollHeight - clientHeight;
+        
+        let progress = 0;
+        if (totalScrollableHeight > 0) {
+            progress = (scrollTop / totalScrollableHeight) * 100;
+        }
+
+        readingProgress.style.width = progress + '%';
+    }
+    
+    // Função para abrir o modal (INJEÇÃO INSTANTÂNEA)
+    function openModal(charName, icon) {
+        if (pageTurnSfx) {
+            pageTurnSfx.currentTime = 0;
+            pageTurnSfx.play().catch(e => {});
+        }
+
+        const scriptKey = charName.toUpperCase().trim();
+
+        if (scriptKey === 'COELHO') {
+            startCountdown();
+        } else {
+            stopCountdown();
+        }
+
+        const scriptRaw = scripts[scriptKey] || `<p>Roteiro para ${charName} não encontrado.</p>`;
+        
+        modalTitle.innerHTML = `<span style="font-size: 1.2em;">${icon}</span> Roteiro: ${charName}`;
+
+        let lines = scriptRaw.trim().split('\n');
+        let formattedLines = [];
+
+        const allCharNames = Object.keys(scripts);
+        const charNameRegex = new RegExp(`^\\s*(${allCharNames.join('|')})(?:\\s*\\([^)]*\\))?:\\s*(.*)`, 'i');
+        
+        let inSpeechBlock = false;
+        let currentSpeaker = '';
+
+        lines.forEach(line => {
+            line = line.trim();
+
+            let speakerMatch = line.match(charNameRegex);
+
+            if (speakerMatch) {
+                currentSpeaker = speakerMatch[1].toUpperCase();
+                inSpeechBlock = true;
+            } else if (!line.includes(':') && !line.startsWith('<') && !line.startsWith('#') && line.length > 0) {
+                // Continuação de fala
+            } else {
+                inSpeechBlock = false;
+                currentSpeaker = '';
+            }
+
+            let formattedLine = line;
+
+            if (inSpeechBlock && currentSpeaker === scriptKey) {
+                formattedLine = `<span class="highlight-speech">${formattedLine}</span>`;
+            } else if (inSpeechBlock && currentSpeaker !== scriptKey) {
+                formattedLine = `<span class="secondary-speech">${formattedLine}</span>`;
+            } else {
+                formattedLine = formattedLine.replace(charNameRegex, `<span class="char-name">$1</span>:$2`);
+            }
+            
+            formattedLine = formattedLine
+                .replace(/\((.*?)\)/g, '<i>($1)</i>') 
+                .replace(/\*(.*?)\*/g, '<i>$1</i>') 
+                .replace(/###\s*(.*)/g, '<h3>$1</h3>') 
+                .replace(/##\s*(.*)/g, '<h2>$1</h2>'); 
+            
+            formattedLine = formattedLine.replace(/<br>/g, ''); 
+
+            if (formattedLine.length > 0 || line.length === 0) {
+                 formattedLines.push(formattedLine);
+            }
+        });
+        
+        // Filtra espaços vazios em excesso
+        formattedLines = formattedLines.filter((line, i, arr) => {
+            if (line.trim().length === 0) {
+                return arr[i + 1] && arr[i + 1].trim().length > 0;
+            }
+            return true;
+        });
+        
+        let finalScript = formattedLines.join('<br><br>'); 
+
+        scriptOutput.innerHTML = finalScript;
+        
+        modalHeader.classList.remove('scrolled-hidden'); 
+        lastScrollTop = 0; 
+        scrollContainer.scrollTop = 0;
+        updateReadProgress(); 
+        
+        themeToggle.classList.add('hide'); 
+        mainScreen.classList.add('hidden');
+        scriptModal.classList.add('active');
+    }
+
+    // Função para fechar o modal
+    function closeModal() {
+        stopCountdown(); 
+
+        if (clickSfx) {
+            clickSfx.currentTime = 0;
+            clickSfx.play().catch(e => {});
+        }
+
+        scriptModal.classList.remove('active');
+        
+        // ANIMAÇÃO DE VOLTA: 500ms
+        setTimeout(() => {
+            mainScreen.classList.remove('hidden');
+            themeToggle.classList.remove('hide'); 
+        }, 500); 
+    }
+    
+    // Adiciona o evento de clique aos botões
+    buttons.forEach(button => {
+        button.addEventListener('click', () => {
+            const charKey = button.getAttribute('data-char');
+            const icon = button.getAttribute('data-icon');
+            openModal(charKey, icon);
+        });
+    });
+
+    window.closeModal = closeModal;
+
+    // --- Lógica de Inicialização e Rolagem (MANTIDA) ---
+    themeToggle.addEventListener('click', () => {
+        document.body.classList.toggle('dark-mode');
+        if (document.body.classList.contains('dark-mode')) {
+            localStorage.setItem('theme', 'dark');
+            themeToggle.textContent = 'Modo Diurno';
+        } else {
+            localStorage.setItem('light');
+            themeToggle.textContent = 'Modo Noturno';
+        }
+    });
+    
+    window.addEventListener('DOMContentLoaded', () => {
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark') {
+            document.body.classList.add('dark-mode');
+            themeToggle.textContent = 'Modo Diurno';
+        } else {
+            themeToggle.textContent = 'Modo Noturno';
+        }
+
+        setTimeout(() => {
+            if (bgMusic && !musicPlaying) {
+                bgMusic.volume = 0.3;
+                bgMusic.play().then(() => {
+                    musicPlaying = true;
+                }).catch(e => {});
+            }
+        }, 1000);
+    });
+
+    buttons.forEach(button => {
+        button.addEventListener('click', () => {
+            if (clickSfx) {
+                clickSfx.currentTime = 0;
+                clickSfx.play().catch(e => {});
+            }
+        });
+    });
+
+    function handleScroll() {
+        const scrollTop = scrollContainer.scrollTop; 
+
+        if (Math.abs(scrollTop - lastScrollTop) <= scrollThreshold) {
+            return;
+        }
+
+        if (scrollTop > lastScrollTop && scrollTop > modalHeader.offsetHeight) {
+            modalHeader.classList.add('scrolled-hidden');
+        } else if (scrollTop < lastScrollTop) {
+            modalHeader.classList.remove('scrolled-hidden');
+        }
+        lastScrollTop = scrollTop <= 0 ? 0 : scrollTop; 
+    }
+    
+    scrollContainer.addEventListener('scroll', handleScroll);
+    scrollContainer.addEventListener('scroll', updateReadProgress);
+</script>
+
+</body>
+</html>
